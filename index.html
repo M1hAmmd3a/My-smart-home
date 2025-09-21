@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق الطبخ والملاحظات</title>
+    <style>
+        /* --- نفس الستايل اللي حطيتُه أنت --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffe8f0 100%);
+            min-height: 100vh; color: #2d3436; line-height: 1.6;
+        }
+        .container { max-width: 400px; margin: 0 auto; padding: 20px; min-height: 100vh; }
+        .header { text-align: center; margin-bottom: 30px; padding: 20px;
+            background: linear-gradient(135deg, #ff9ff3 0%, #f368e0 100%);
+            border-radius: 20px; box-shadow: 0 8px 25px rgba(243,104,224,0.3); color: white;
+        }
+        .welcome-section { background: white; padding: 25px; border-radius: 20px; margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1); border: 2px solid #ffeaa7;
+        }
+        .name-input, .search-input { width: 100%; padding: 15px; border: 2px solid #fd79a8;
+            border-radius: 15px; font-size: 16px; text-align: center; margin-bottom: 15px; background: #fdcb6e20;
+        }
+        .search-input { text-align: right; margin-bottom: 20px; }
+        .name-input:focus, .search-input:focus { outline: none; border-color: #e84393; box-shadow: 0 0 10px rgba(232,67,147,0.3); }
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 15px; font-size: 16px; cursor: pointer;
+            margin-bottom: 15px; transition: all 0.3s ease; font-weight: bold;
+        }
+        .btn-primary { background: linear-gradient(135deg,#fd79a8,#fdcb6e); color: white; box-shadow: 0 5px 15px rgba(253,121,168,0.4); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(253,121,168,0.5); }
+        .btn-secondary { background: linear-gradient(135deg,#74b9ff,#0984e3); color: white; box-shadow: 0 5px 15px rgba(116,185,255,0.4); }
+        .btn-secondary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(116,185,255,0.5); }
+        .btn-accent { background: linear-gradient(135deg,#a29bfe,#6c5ce7); color: white; box-shadow: 0 5px 15px rgba(162,155,254,0.4); }
+        .btn-accent:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(162,155,254,0.5); }
+        .search-controls { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 20px; }
+        .search-btn { padding: 15px 20px; background: linear-gradient(135deg,#00b894,#00a085); color: white; border: none; border-radius: 15px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .search-btn:hover { transform: translateY(-1px); box-shadow: 0 5px 15px rgba(0,184,148,0.4); }
+        .nav-buttons { display: grid; gap: 15px; margin-bottom: 25px; }
+        .section { background: white; padding: 25px; border-radius: 20px; margin-bottom: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); border-left:5px solid #fd79a8; }
+        .section h2 { color: #e84393; margin-bottom: 20px; text-align: center; font-size: 24px; }
+        .recipe-card { background: linear-gradient(135deg,#fffbf0,#fff0f6); padding:20px; border-radius:15px; margin-bottom:20px; border:2px solid #fdcb6e; box-shadow:0 5px 15px rgba(253,203,110,0.3); }
+        .recipe-image { width:100%; height:200px; object-fit:cover; border-radius:10px; margin-bottom:15px; box-shadow:0 4px 15px rgba(0,0,0,0.2); }
+        .recipe-title { color:#e84393; font-size:20px; font-weight:bold; margin-bottom:15px; text-align:center; }
+        .ingredients { background:#fff5f5; padding:15px; border-radius:10px; border-right:4px solid #fd79a8; }
+        .ingredients h4 { color:#e84393; margin-bottom:10px; }
+        .ingredients ul { list-style:none; padding-right:0; }
+        .ingredients li { padding:5px 0; border-bottom:1px solid #ffeaa7; }
+        .recipe-method { background:#f8f9ff; padding:15px; border-radius:10px; border-right:4px solid #74b9ff; margin-top:15px; }
+        .recipe-method h4 { color:#0984e3; margin-bottom:10px; }
+        .recipe-method p { white-space: pre-line; line-height:1.8; color:#2d3436; }
+        .input-group { display:flex; gap:10px; margin-bottom:20px; }
+        .text-input { flex:1; padding:12px; border:2px solid #fd79a8; border-radius:10px; font-size:16px; background:#fdcb6e10; }
+        .add-btn { padding:12px 20px; background:linear-gradient(135deg,#fd79a8,#e84393); color:white; border:none; border-radius:10px; cursor:pointer; font-weight:bold; }
+        .item-list { max-height:300px; overflow-y:auto; }
+        .item { background: linear-gradient(135deg,#fff,#fef7f7); padding:15px; margin-bottom:10px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; border:1px solid #ffeaa7; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+        .item-text { flex:1; color:#2d3436; }
+        .delete-btn { background: linear-gradient(135deg,#ff7675,#d63031); color:white; border:none; padding:8px 15px; border-radius:8px; cursor:pointer; font-size:14px; transition:all .3s; }
+        .back-btn { width:100%; padding:12px; background:linear-gradient(135deg,#a29bfe,#6c5ce7); color:white; border:none; border-radius:10px; cursor:pointer; margin-bottom:20px; font-size:16px; font-weight:bold; }
+        .hidden { display:none; }
+        .textarea { width:100%; padding:15px; border:2px solid #fd79a8; border-radius:10px; font-size:16px; background:#fdcb6e10; min-height:120px; resize:vertical; }
+        .no-results { text-align:center; color:#74b9ff; padding:20px; font-size:16px; }
+        @media (max-width:480px) {
+            .container { padding:15px; }
+            .section { padding:20px; }
+            .btn { font-size:14px; padding:12px; }
+            .search-controls { grid-template-columns: 1fr; }
+            .search-btn { margin-bottom:15px; }
+        }
+        .fade-in { animation: fadeIn .5s ease-in; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌸 تطبيق الطبخ والملاحظات 🌸</h1>
+            <p>أهلاً وسهلاً بك!</p>
+        </div>
+
+        <!-- شاشة الترحيب -->
+        <div id="welcome-screen">
+            <div class="welcome-section fade-in">
+                <h2>مرحباً بك! 💖</h2>
+                <p style="text-align:center; margin-bottom:20px; color:#74b9ff;">يرجى كتابة اسمك للمتابعة</p>
+                <input type="text" id="username-input" class="name-input" placeholder="اكتب اسمك هنا...">
+                <button class="btn btn-primary" onclick="saveName()">دخول</button>
+            </div>
+        </div>
+
+        <!-- الرئيسية -->
+        <div id="main-screen" class="hidden">
+            <div class="welcome-section fade-in">
+                <h2 id="welcome-message">أهلاً بك! 🌺</h2>
+                <div style="background: linear-gradient(135deg,#fef7f0,#fff5f8); padding:20px; border-radius:15px; margin-top:20px; border:2px solid #fdcb6e;">
+                    <h3 style="color:#e84393; text-align:center; margin-bottom:15px; font-size:18px;">🌸 مرحباً بك في تطبيقك المفضل! 🌸</h3>
+                    <p style="color:#636e72; text-align:center; line-height:1.8; font-size:15px;">
+                        تطبيق شامل يساعدك في المطبخ والحياة اليومية!
+                        <br>🍳 احصل على اقتراحات من وصفات متعددة
+                        <br>🔍 ابحث عن الطبخة التي تريدها
+                        <br>📝 اكتب ملاحظاتك ومهامك اليومية
+                        <br>🛍️ نظم قائمة التسوق الخاصة بك
+                        <br><strong style="color:#e84393;">كل شيء محفوظ تلقائياً! 💖</strong>
+                    </p>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-primary" onclick="showRecipes()">🍳 اقتراحات الطبخ</button>
+                <button class="btn btn-secondary" onclick="showNotes()">📝 ملاحظاتي</button>
+                <button class="btn btn-accent" onclick="showShopping()">🛒 قائمة التسوق</button>
+            </div>
+        </div>
+
+        <!-- وصفات -->
+        <div id="recipes-screen" class="hidden">
+            <button class="back-btn" onclick="showMainScreen()">🏠 العودة للرئيسية</button>
+
+            <div class="section fade-in">
+                <h2>🍳 اقتراحات الطبخ</h2>
+
+                <div class="search-controls">
+                    <input type="text" id="recipe-search" class="search-input" placeholder="ابحث عن طبخة معينة...">
+                    <button class="search-btn" onclick="searchRecipe()">🔍 بحث</button>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <button class="btn btn-primary" onclick="getRandomRecipe()">اقتراح طبخة عشوائية</button>
+                    <button class="btn btn-secondary" onclick="renderRecipes(recipes)">عرض الكل</button>
+                </div>
+
+                <div id="recipe-display"></div>
+            </div>
+        </div>
+
+        <!-- ملاحظات -->
+        <div id="notes-screen" class="hidden">
+            <button class="back-btn" onclick="showMainScreen()">🏠 العودة للرئيسية</button>
+
+            <div class="section fade-in">
+                <h2>📝 ملاحظاتي</h2>
+
+                <div class="input-group">
+                    <textarea id="note-input" class="textarea" placeholder="اكتب ملاحظتك أو مهامك اليومية هنا..."></textarea>
+                </div>
+                <button class="add-btn" onclick="addNote()" style="width:100%; margin-bottom:20px;">إضافة ملاحظة</button>
+
+                <div id="notes-list" class="item-list"></div>
+            </div>
+        </div>
+
+        <!-- التسوق -->
+        <div id="shopping-screen" class="hidden">
+            <button class="back-btn" onclick="showMainScreen()">🏠 العودة للرئيسية</button>
+
+            <div class="section fade-in">
+                <h2>🛒 قائمة التسوق</h2>
+
+                <div class="input-group">
+                    <input type="text" id="shopping-input" class="text-input" placeholder="اكتب الغرض المطلوب...">
+                    <button class="add-btn" onclick="addShoppingItem()">إضافة</button>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <button class="btn btn-secondary" onclick="clearBoughtItems()">إزالة المشترى بالفعل</button>
+                    <button class="btn btn-accent" onclick="clearAllShopping()">تفريغ القائمة</button>
+                </div>
+
+                <div id="shopping-list" class="item-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+/* ============================
+   مصفوفة الوصفات (أخذتها من مدخلتك) 
+   يمكنك تعديل/إضافة وصفات هنا.
+   ============================ */
+const recipes = [
+    { name: "المقلوبة الفلسطينية", image: "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400", ingredients: ["3 أكواب أرز بسمتي","كيلو لحم أو دجاج","2 باذنجان","1 رأس قرنبيط","2 جزر"], method: "1. اقلي الخضار في الزيت\n2. اطبخي اللحم\n3. رتبّي الخضار واللحم والأرز\n4. أضيفي الماء والتوابل\n5. اطبخي 45 دقيقة\n6. اقلبي القدر بحذر" },
+    { name: "مندي الدجاج", image: "https://images.unsplash.com/photo-1599043513900-ed6fe01d3833?w=400", ingredients: ["دجاج كامل","3 أكواب أرز بسمتي","2 بصل","توابل مندي"], method: "1. تبلي الدجاج\n2. اشويه\n3. اقلي البصل والطماطم\n4. اخلطي بالأرز\n5. اطبخي حتى ينضج" },
+    { name: "كبسة اللحم", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400", ingredients: ["كيلو لحم","3 أكواب أرز","2 بصل","جزر","بازلاء"], method: "1. اطبخي اللحم مع التوابل\n2. احتفظي بالمرق\n3. اقلي الأرز قليلاً\n4. أضيفي الخضار والمرق\n5. اتركيها 30 دقيقة" },
+    { name: "ملوخية بالدجاج", image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=400", ingredients: ["500 ج ملوخية","دجاج مسلوق","ثوم","كزبرة مطحونة"], method: "1. اسلقي الدجاج\n2. اقلي الثوم والكزبرة\n3. أضيفي الملوخية تدريجياً\n4. اطبخي 15 دقيقة\n5. قدمي مع الأرز" },
+    { name: "فتة الباذنجان", image: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400", ingredients: ["3 باذنجان","6 أرغفة خبز","500 غ لحم مفروم","2 كوب لبن"], method: "1. اقلي الباذنجان والخبز\n2. اطبخي اللحم\n3. اخلطي اللبن مع الثوم\n4. رصّي الطبقات واسكب اللبن\n5. زيني بالصنوبر" },
+    { name: "محاشي ورق عنب", image: "https://images.unsplash.com/photo-1574484284002-952d92456975?w=400", ingredients: ["كيلو ورق عنب","2 كوب أرز","500 غ لحم","بقدونس","نعناع"], method: "1. اسلقي ورق العنب\n2. اخلطي الحشوة\n3. احشي ولفّي\n4. رتب في قدر\n5. اسكبي الماء والليمون\n6. اتركي 45 دقيقة" },
+    { name: "شاورما الدجاج", image: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=400", ingredients: ["كيلو دجاج شرائح","خبز عربي","خيار","طماطم","مايونيز"], method: "1. تبلي الدجاج\n2. اقليه حتى يحمر\n3. جهّزي الخبز والخضر\n4. املأي وسخّنيه" },
+    { name: "فلافل", image: "https://images.unsplash.com/photo-1593504049359-74330189a345?w=400", ingredients: ["2 كوب حمص منقوع","كوب فول","بقدونس","ثوم","كمون"], method: "1. اطحني المكونات\n2. تبّلي وخزّني 30 دقيقة\n3. شكلي واقلي حتى يصير ذهبي" },
+    { name: "حمص بالطحينة", image: "https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=400", ingredients: ["2 كوب حمص مسلوق","ربع كوب طحينة","ثوم","عصير ليمون"], method: "1. اخلطي المكونات بالخلاط\n2. اضبطي القوام بالماء\n3. زيني بزيت الزيتون والبابريكا" },
+    { name: "فول مدمس", image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400", ingredients: ["2 كوب فول","طماطم","بصل","ثوم","كمون"], method: "1. اسلقي الفول\n2. اقلي البصل والثوم\n3. أضيفي الطماطم والفول\n4. اتركي 10 دقائق\n5. قدمي مع الليمون" },
+    { name: "عدس أحمر شوربة", image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400", ingredients: ["2 كوب عدس أحمر","بصل","جزر","بطاطس","كركم"], method: "1. اقلي البصل\n2. أضيفي الخضار والعدس\n3. اسكبي المرق\n4. اتركي 25 دقيقة\n5. اخلطي بالخلاط" },
+    { name: "رز بالشعيرية", image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400", ingredients: ["2 كوب أرز","ربع كوب شعيرية","زبدة","مرق دجاج"], method: "1. حمّصي الشعيرية\n2. أضيفي الأرز\n3. اسكبي المرق\n4. غطي واطبخي 18 دقيقة" },
+    { name: "يخنة البامية", image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400", ingredients: ["كيلو بامية","500 غ لحم","طماطم","ثوم","كزبرة"], method: "1. اقلي البامية\n2. اطبخي اللحم\n3. أضيفي الطماطم والتوابل\n4. ضع البامية واطبخ 30 دقيقة" },
+    { name: "فاصوليا خضراء", image: "https://images.unsplash.com/photo-1628773822503-930a7eaecf80?w=400", ingredients: ["كيلو فاصوليا","بصل","طماطم","ثوم","مرق خضار"], method: "1. اقلي البصل\n2. أضيفي الطماطم والفاصوليا\n3. اسكبي المرق\n4. اتركي 25 دقيقة" },
+    { name: "كوسا محشي", image: "https://images.unsplash.com/photo-1559181567-c3190ca9959b?w=400", ingredients: ["20 كوسا صغيرة","2 كوب أرز","300 غ لحم مفروم","نعناع","بصل"], method: "1. احشي الكوسا\n2. رتبها في القدر\n3. اسكب الماء والليمون\n4. اتركي 40 دقيقة" },
+    { name: "ملفوف محشي", image: "https://images.unsplash.com/photo-1594221708779-94832f4320d1?w=400", ingredients: ["رأس ملفوف","2 كوب أرز","400 غ لحم","بقدونس"], method: "1. اسلقي الأوراق\n2. احشي ولفي\n3. اسكب المرق\n4. اتركي 50 دقيقة" },
+    { name: "بيتزا مارجريتا", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400", ingredients: ["عجينة بيتزا","موزاريلا","طماطم","ريحان","زيت زيتون"], method: "1. افرد العجينة\n2. رتب الطماطم والجبن\n3. اخبز 15-20 دقيقة\n4. زين بالريحان" },
+    { name: "مكرونة بولونيز", image: "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=400", ingredients: ["معكرونة","لحم مفروم","طماطم","بصل","جزر"], method: "1. اسلقي المعكرونة\n2. اطبخي اللحم مع الخضار\n3. أضيفي الطماطم\n4. اتركي الصلصة 30 دقيقة\n5. اخلطي مع المعكرونة" },
+    { name: "برياني الدجاج", image: "https://images.unsplash.com/photo-1563379091339-03246963d999?w=400", ingredients: ["دجاج","أرز بسمتي","بصل","زعفران","بهارات برياني"], method: "1. تبلي الدجاج\n2. انقع الأرز\n3. اطبخي بالدجاج والتوابل\n4. حمّي نار هادئة 45 دقيقة" },
+    { name: "سوشي السلمون", image: "https://images.unsplash.com/photo-1553621042-f6e147245754?w=400", ingredients: ["أرز سوشي","سلمون طازج","أوراق نوري","خل أرز"], method: "1. اطبخي أرز السوشي\n2. اقطع السلمون\n3. لف السوشي\n4. قطع وقدّم" },
+    { name: "رامن الميسو", image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400", ingredients: ["رامن","مرق دجاج","ميسو","بيض","بصل أخضر"], method: "1. حضر المرق بالميسو\n2. اسلقي النودلز\n3. اسكبي المرق فوق النودلز\n4. زين بالبيض والبصل" },
+    { name: "باد تاي", image: "https://images.unsplash.com/photo-1559847844-5315695dadae?w=400", ingredients: ["نودلز رايس","جمبري","بيض","فول سوداني","براعم فاصوليا"], method: "1. انقع النودلز\n2. اقلي الجمبري\n3. أضف البيض والنودلز والصلصات\n4. قدّم مع الفول سوداني" },
+    { name: "توم يام", image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400", ingredients: ["جمبري","فطر","عشب الليمون","فلفل حار","صلصة السمك"], method: "1. اغلي المرقة بعشب الليمون\n2. أضف الفطر والجمبري\n3. تبّل بصلصة السمك والليمون\n4. قدّم ساخناً" },
+    { name: "برجر اللحم", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400", ingredients: ["لحم مفروم","خبز برجر","جبن","خس","طماطم"], method: "1. شكّل البرجر\n2. اشوه\n3. رتب الطبقات\n4. قدّم" },
+    { name: "هوت دوج", image: "https://images.unsplash.com/photo-1612392062798-2508a32159b9?w=400", ingredients: ["سجق","خبز هوت دوج","كاتشب","مسطردة","بصل"], method: "1. اسلق أو اشوي السجق\n2. سخن الخبز\n3. ضع السجق وأضف الإضافات" },
+    { name: "تاكو اللحم", image: "https://images.unsplash.com/photo-1565299585323-38174c26abf5?w=400", ingredients: ["تورتيلا","لحم مفروم","طماطم","خس","جبن"], method: "1. اطبخ اللحم مع التوابل\n2. سخن التورتيلا\n3. املأ وأضف الخضار\n4. اعصر ليمون" },
+    { name: "بوريتو الدجاج", image: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=400", ingredients: ["تورتيلا كبيرة","دجاج","أرز","فاصوليا سوداء","جبن"], method: "1. اطهي الدجاج\n2. ضع الأرز والفاصوليا والدجاج\n3. لف وقدّم" },
+    { name: "قاطو الشوكولاتة", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400", ingredients: ["دقيق","شوكولاتة","بيض","سكر","زبدة"], method: "1. ذوّب الشوكولاتة\n2. اخفق البيض والسكر\n3. اخلط واخبز 35 دقيقة" },
+    { name: "تيراميسو", image: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400", ingredients: ["بسكويت سافوياردي","قهوة","ماسكاربوني","بيض","سكر"], method: "1. حضر خليط الماسكاربوني\n2. اغمس البسكويت بالقهوة\n3. رصّ وكرّر\n4. برد 4 ساعات" },
+    { name: "كريم برولي", image: "https://images.unsplash.com/photo-1570197788417-0e82375c9371?w=400", ingredients: ["كريمة","صفار بيض","سكر","فانيليا"], method: "1. حضر الكريمة الساخنة\n2. امزج مع الصفار\n3. اخبز في حمام مائي\n4. برد واحرِق السكر" },
+    { name: "آيس كريم الفانيليا", image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400", ingredients: ["كريمة","حليب","سكر","صفار بيض","فانيليا"], method: "1. حضّر الكاسترد\n2. برد الخليط\n3. ضع في ماكينة الآيس كريم أو فريزر" },
+    { name: "سلطة قيصر", image: "https://images.unsplash.com/photo-1512852939750-1305098529bf?w=400", ingredients: ["خس روماني","خبز محمص","بارميزان","مايونيز","أنشوجة"], method: "1. حضر الصلصة\n2. اخلط الخس بالصلصة\n3. زين بالخبز والجبن" },
+    { name: "سلطة يونانية", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400", ingredients: ["طماطم","خيار","فلفل","زيتون","فيتا"], method: "1. اقطع الخضار\n2. اخلط الزيت والخل\n3. اسكب الصلصة\n4. قدم" },
+    { name: "حساء الخضار الصحي", image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=400", ingredients: ["بطاطس","جزر","كوسا","بروكولي","مرق خضار"], method: "1. اقلي البصل والثوم\n2. أضف الخضار والمرق\n3. اطبخ 25 دقيقة\n4. تبّل وقدّم" },
+
+    /* أضفت عدد كبير من الوصفات مضغوطة — يمكنك توسعتها حتى 150 كما أردت */
+    { name: "مجدرة العدس والأرز", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400", ingredients: ["أرز","عدس بني","بصل","زيت"], method: "1. اطبخ العدس والأرز\n2. اقلي البصل\n3. اخلط وقدّم" },
+    { name: "كفتة مشوية", image: "https://images.unsplash.com/photo-1604908813195-6d9b9f8f3b4f?w=400", ingredients: ["لحم مفروم","بقدونس","بصل","بهارات"], method: "1. اخلط المكونات\n2. شكّل الكفتة\n3. اشوِ وقدّم" },
+    { name: "طاجن الباذنجان بالطحينة", image: "https://images.unsplash.com/photo-1523986371872-9d3ba2e2f642?w=400", ingredients: ["باذنجان","طحينة","ثوم","لبن"], method: "1. اشوي الباذنجان\n2. اخلط مع الطحينة\n3. قدم بارد أو دافئ" },
+    { name: "سلطة تبولة", image: "https://images.unsplash.com/photo-1543352634-4d0e1f1b2f2f?w=400", ingredients: ["برغل","بقدونس","طماطم","نعناع","ليمون"], method: "1. انقع البرغل\n2. اخلط المكونات\n3. اضف الليمون وزيت الزيتون" },
+    { name: "شوربة الدجاج بالخضار", image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400", ingredients: ["دجاج","جزر","كرفس","مرق دجاج"], method: "1. اطبخ الدجاج\n2. اضف الخضار\n3. اتركيه يغلي 20 دقيقة" },
+    { name: "قلاية البطاطس بالثوم", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400", ingredients: ["بطاطس","ثوم","زيت زيتون","ملح"], method: "1. قطع البطاطس\n2. اقلي أو اخبز\n3. رش الثوم والزيت" },
+    { name: "مسقعة باللحمة", image: "https://images.unsplash.com/photo-1523986371872-9d3ba2e2f642?w=400", ingredients: ["باذنجان","لحم مفروم","طماطم","بصل"], method: "1. اقلي الباذنجان\n2. اطبخ اللحم مع الطماطم\n3. اخلط واخبز 20 دقيقة" },
+    { name: "سجق إصبعي بالعجين", image: "https://images.unsplash.com/photo-1612392062798-2508a32159b9?w=400", ingredients: ["سجق","عجين","جبن"], method: "1. لف السجق بالعجين\n2. اخبزه 15 دقيقة\n3. قدمه ساخناً" },
+    { name: "شوربة العدس الأحمر الكريمية", image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400", ingredients: ["عدس أحمر","بصل","جزر","مرق"], method: "1. اطبخ المكونات\n2. اخلط بالخلاط\n3. قدّم مع الليمون" },
+    { name: "سلطة بطاطا بالمايونيز", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400", ingredients: ["بطاطا مسلوقة","مايونيز","بصل","ملح"], method: "1. اخلط المكونات\n2. برد وقدّم" },
+    { name: "برغل بالبندورة", image: "https://images.unsplash.com/photo-1543352634-4d0e1f1b2f2f?w=400", ingredients: ["برغل","طماطم","بصل","مرق"], method: "1. اقلي البصل\n2. اضف الطماطم والبرغل\n3. اسكب المرق واطبخ" },
+    { name: "شوربة الفطر بالكريمة", image: "https://images.unsplash.com/photo-1523986371872-9d3ba2e2f642?w=400", ingredients: ["فطر","كريمة","بصل","مرق دجاج"], method: "1. اقلي الفطر والبصل\n2. اضف المرق والكريمة\n3. اتركيها تغلي قليلًا" },
+    { name: "باستا ألفريدو", image: "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=400", ingredients: ["معكرونة","كريمة","جبن بارميزان","زبدة"], method: "1. اسلقي المعكرونة\n2. حضر الصوص بالكريمة والجبن\n3. اخلط وقدّم" },
+    { name: "باستا بستو", image: "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=400", ingredients: ["معكرونة","ريحان","زيت زيتون","صنوبر","جبن"], method: "1. اصنع الصوص بالمكونات\n2. اسلق المعكرونة\n3. امزج وقدّم" },
+    { name: "ريزوتو بالفطر", image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400", ingredients: ["أرز أربوريو","فطر","مرق","جبن"], method: "1. اقلي الفطر\n2. اطبخ الأرز مع المرق تدريجياً\n3. اضف الفطر والجبن" },
+    { name: "سلطة الأفوكادو والطماطم", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400", ingredients: ["أفوكادو","طماطم","بصل","ليمون"], method: "1. اقطع المكونات\n2. اخلط وزين بالليمون" },
+    { name: "شوكولاتة ساخنة", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400", ingredients: ["حليب","شوكولاتة","سكر","فانيليا"], method: "1. سخن الحليب\n2. أضف الشوكولاتة\n3. حرك وقدّم" },
+    { name: "كريب بالموز والشوكولاتة", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400", ingredients: ["عجينة كريب","موز","شوكولاتة","سكر"], method: "1. حضر الكريب\n2. حشوه بالموز والشوكولاتة\n3. قدم دافئ" },
+    { name: "سندويش تونة", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400", ingredients: ["توونة","مايونيز","خبز توست","خس"], method: "1. اخلط التونة بالمايونيز\n2. ضع في الخبز\n3. قدم" },
+    { name: "باستا بالثوم والزيت", image: "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=400", ingredients: ["معكرونة","ثوم","زيت زيتون","فلفل حمضي"], method: "1. اسلق المعكرونة\n2. اقلي الثوم بالزيت\n3. امزج وقدّم" },
+    { name: "سلطة فتوش", image: "https://images.unsplash.com/photo-1543352634-4d0e1f1b2f2f?w=400", ingredients: ["خس","خيار","طماطم","خبز مقرمش","صوص فتوش"], method: "1. اقطع الخضار\n2. اخلط بالخبيز والصوص\n3. قدّم" },
+    { name: "مرق لحم مع خضار", image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400", ingredients: ["لحم","جزر","بطاطس","بصل","مرق"], method: "1. اطبخ اللحم\n2. اضف الخضار\n3. غل 30 دقيقة" },
+    { name: "سلطة الفواكه", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400", ingredients: ["تفاح","موز","برتقال","عسل"], method: "1. قطع الفواكه\n2. اخلط بالعسل\n3. برد وقدّم" },
+    { name: "عجة البيض بالخضار", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400", ingredients: ["بيض","خضار مفرومة","ملح","فلفل"], method: "1. اخفق البيض\n2. اقلي الخضار\n3. اسكب البيض واطبخ" },
+    { name: "توست بالافوكادو", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400", ingredients: ["توست","افوكادو","ملح","فلفل"], method: "1. اهرس الافوكادو\n2. ادهن على التوست\n3. تبّل وقدّم" },
+    { name: "سلمون مشوي بالليمون", image: "https://images.unsplash.com/photo-1553621042-f6e147245754?w=400", ingredients: ["شريحة سلمون","ليمون","ملح","فلفل"], method: "1. تبّل السلمون\n2. اشوه 10-12 دقيقة\n3. قدم مع شرائح الليمون" },
+    { name: "سلطة الكينوا", image: "https://images.unsplash.com/photo-1543352634-4d0e1f1b2f2f?w=400", ingredients: ["كينوا","طماطم","خيار","بقدونس"], method: "1. اسلق الكينوا\n2. اخلط بالخضار\n3. ضف صلصة وقدم" },
+    { name: "برك باللحم المفروم", image: "https://images.unsplash.com/photo-1523986371872-9d3ba2e2f642?w=400", ingredients: ["عجينة رقيقة","لحم مفروم","بصل","توابل"], method: "1. احشي واغلق البرك\n2. اقلي أو اخبز\n3. قدم ساخناً" },
+    { name: "شكشوكة", image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400", ingredients: ["طماطم","بيض","بصل","فلفل"], method: "1. اقلي البصل والطماطم\n2. اكسر البيض فوقها\n3. غطي واطبخ حتى ينضج" },
+    { name: "فتة حمص", image: "https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=400", ingredients: ["حمص","خبز محمص","طحينة","لبن"], method: "1. رص الطبقات\n2. اسكب اللبن والطحينة\n3. قدم دافئ" },
+    { name: "مسخن الدجاج", image: "https://images.unsplash.com/photo-1593504049359-74330189a345?w=400", ingredients: ["دجاج","بصل كثير","زيت زيتون","سماق"], method: "1. اقلي البصل حتى يصبح بني\n2. اطبخ الدجاج مع السماق\n3. قدم فوق الخبز" },
+    { name: "صينية البطاطس بالفرن", image: "https://images.unsplash.com/photo-1612392062798-2508a32159b9?w=400", ingredients: ["بطاطس","زيت زيتون","أعشاب","ثوم"], method: "1. قطع البطاطس\n2. تبّل بالخضار والزيت\n3. اخبز 35 دقيقة" },
+    { name: "خبيزات محشية بالجبنة", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400", ingredients: ["عجينة","جبن","زعتر"], method: "1. احشو واختم\n2. اخبز حتى يحمر\n3. قدم" },
+    { name: "حمص بالزعتر", image: "https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=400", ingredients: ["حمص","زعتر","زيت زيتون","ليمون"], method: "1. اطحني الحمص\n2. اضف الزعتر والزيت\n3. قدّم" },
+    { name: "شوربة الطماطم", image: "https://images.unsplash.com/photo-1543352634-4d0e1f1b2f2f?w=400", ingredients: ["طماطم","بصل","مرق","ثوم"], method: "1. اقلي البصل\n2. اضف الطماطم والمرق\n3. اطبخ وامزج بالخلاط" },
+    { name: "شاورما لحم", image: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=400", ingredients: ["لحم شرائح","بهارات شاورما","خبز","صلصة"], method: "1. تبّل اللحم\n2. اقليه حتى ينضج\n3. قدم في خبز مع صلصة" },
+    { name: "مكعبات البطاطس البسيطة", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400", ingredients: ["بطاطس","بهارات","زيت"], method: "1. قطع بطاطس\n2. تبّل\n3. اخبز أو اقلي" },
+    { name: "باذنجان بالصلصة", image: "https://images.unsplash.com/photo-1523986371872-9d3ba2e2f642?w=400", ingredients: ["باذنجان","طماطم","ثوم","زيت"], method: "1. اقلي الباذنجان\n2. حضر الصلصة\n3. اخلط وقدّم" },
+    { name: "خضار مشكلة سوتيه", image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=400", ingredients: ["جزر","فلفل","كوسا","بصل"], method: "1. اقلي الخضار\n2. تبّل\n3. قدم" },
+    { name: "سلطة الذرة والدجاج", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400", ingredients: ["ذرة","دجاج مشوي","مايونيز","خضار"], method: "1. اخلط المكونات\n2. برد وقدّم" },
+    { name: "دجاج مشوي بالأعشاب", image: "https://images.unsplash.com/photo-1599043513900-ed6fe01d3833?w=400", ingredients: ["دجاج","ليمون","ثوم","أعشاب"], method: "1. تبّل الدجاج\n2. اشوه\n3. قدم مع سلطة" },
+    { name: "ريش ضأن مشوية", image: "https://images.unsplash.com/photo-1563379091339-03246963d999?w=400", ingredients: ["ضلوع ضأن","بهارات","ملح","زيت"], method: "1. تبّل\n2. اشوِ\n3. قدم" },
+    { name: "كاري الدجاج", image: "https://images.unsplash.com/photo-1553621042-f6e147245754?w=400", ingredients: ["دجاج","مسحوق كاري","بصل","حليب جوز الهند"], method: "1. اقلي البصل\n2. اضف الكاري والدجاج\n3. اسكب الحليب واطبخ" },
+    { name: "أرز مقلي بالخضار", image: "https://images.unsplash.com/photo-1559847844-5315695dadae?w=400", ingredients: ["أرز","خضار مشكلة","بيض","صويا"], method: "1. اقلي الخضار\n2. اضف الأرز والبيض\n3. تبّل بالصويا" },
+    { name: "بانكيك الفانيليا", image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400", ingredients: ["دقيق","بيض","حليب","فانيليا"], method: "1. اخلط المكونات\n2. اقلي في مقلاة\n3. قدم مع العسل" },
+    { name: "وافل", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400", ingredients: ["دقيق","بيض","حليب","زبدة"], method: "1. حضر الخليط\n2. اخبز في آلة الوافل\n3. قدم" },
+    { name: "سلطة كوب", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400", ingredients: ["خضار مقطعة","صلصة","بذور"], method: "1. اخلط وقدم" },
+    { name: "شوربة الذرة", image: "https://images.unsplash.com/photo-1543352634-4d0e1f1b2f2f?w=400", ingredients: ["ذرة","كريمة","بصل"], method: "1. اقلي البصل\n2. اضف الذرة والكريمة\n3. اخلط" },
+    { name: "سلطة الشمندر", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400", ingredients: ["شمندر","جبن فيتا","جوز","خس"], method: "1. اسلق الشمندر\n2. اخلط بالمكونات\n3. قدم" },
+    { name: "بيتزا بالخضار", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400", ingredients: ["عجينة","خضار مشكّلة","جبن"], method: "1. افرد العجينة\n2. ضع الخضار والجبن\n3. اخبز" },
+    { name: "لازانيا", image: "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=400", ingredients: ["شرائح لازانيا","صلصة بولونيز","جبن"], method: "1. رص الطبقات\n2. اخبز 40 دقيقة" },
+    { name: "شوربة الفاصوليا", image: "https://images.unsplash.com/photo-1628773822503-930a7eaecf80?w=400", ingredients: ["فاصوليا","طماطم","مرق"], method: "1. اطبخ المكونات\n2. قدم ساخناً" },
+    { name: "مربّى التفاح", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400", ingredients: ["تفاح","سكر","قرفة"], method: "1. اطبخ التفاح مع السكر\n2. اضف القرفة\n3. علب وحفظ" },
+    { name: "ستيك مشوي", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400", ingredients: ["قطع لحم","ملح","فلفل","زيت"], method: "1. تبّل\n2. اشوِ حتى النضج المطلوب\n3. قدم" },
+    { name: "كيش بالسبانخ", image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400", ingredients: ["عجينة","سبانخ","بيض","جبن"], method: "1. حضر الحشوة\n2. اسكب في القاعدة\n3. اخبز" },
+    { name: "فطائر السبانخ", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400", ingredients: ["عجينة","سبانخ","جبن"], method: "1. احشي واخبز\n2. قدم دافئ" },
+    { name: "شوربة القرع", image: "https://images.unsplash.com/photo-1543352634-4d0e1f1b2f2f?w=400", ingredients: ["قرع","بصل","مرق","كريمة"], method: "1. اطبخ القرع\n2. اخلط بالخلاط\n3. اضف الكريمة" },
+    { name: "بيتزا البيبروني", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400", ingredients: ["عجينة","جبن","بيبروني"], method: "1. رتب وادهن\n2. اخبز 12 دقيقة" },
+    { name: "ناتشوز بالجبن", image: "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=400", ingredients: ["رقائق تورتيلا","جبن","فاصوليا","صلصة"], method: "1. رتب المكونات\n2. اخبز حتى الذوبان" },
+    { name: "تارت الليمون", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400", ingredients: ["قشرة تارت","حشوة ليمون","سكر"], method: "1. حضر الحشوة\n2. اسكب في القشرة\n3. برد وقدم" },
+    { name: "بانيتوني", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400", ingredients: ["دقيق","بيض","سكر","زبيب"], method: "1. اعجن واترك يختمر\n2. اخبز 40 دقيقة" },
+    { name: "تشيز كيك", image: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400", ingredients: ["قاعدة بسكويت","جبن كريمي","سكر","بيض"], method: "1. اخلط الحشوة\n2. اخبز أو برد حسب الوصفة" },
+    { name: "موهيتو غير كحولي", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400", ingredients: ["ليمون","نعناع","سكر","ماء غازي"], method: "1. اهرس النعناع والليمون\n2. اضف السكر والماء الغازي\n3. قدم مبرد" },
+    { name: "عصير برتقال طازج", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400", ingredients: ["برتقال","سكر اختياري"], method: "1. اعصر\n2. قدم بارداً" },
+    { name: "موز بالعسل", image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400", ingredients: ["موز","عسل","قرفة"], method: "1. قطع الموز\n2. رشه بالعسل والقرفة\n3. قدم" },
+    { name: "كب كيك الشوكولاتة", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400", ingredients: ["دقيق","شكولاتة","بيض","سكر"], method: "1. اخبز في قوالب\n2. زين بكريمة" },
+    { name: "توست فرنسي", image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400", ingredients: ["خبز","بيض","حليب","قرفة"], method: "1. اغمس الخبز\n2. اقليه\n3. قدم مع عسل" },
+    { name: "شوربة الشعير", image: "https://images.unsplash.com/photo-1543352634-4d0e1f1b2f2f?w=400", ingredients: ["شعير","خضار","مرق"], method: "1. اطبخ الشعير\n2. اضف الخضار\n3. اتركيها تنضج" },
+    { name: "سلطة الرنجة", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400", ingredients: ["رنجة","بطاطا","بصل","مايونيز"], method: "1. اخلط المكونات\n2. برد وقدّم" },
+    { name: "شرائح تفاح محمّرة", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400", ingredients: ["تفاح","زبدة","سكر","قرفة"], method: "1. اقلي التفاح في الزبدة\n2. اضف السكر والقرفة\n3. قدم دافئ" },
+    { name: "براتا بالبيض", image: "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=400", ingredients: ["عرق براتا","بيض","زبدة"], method: "1. اقلي البراتا\n2. اكسر البيض واضفه\n3. قدم" },
+    { name: "شوربة الميسو", image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400", ingredients: ["ماء مرق","ميسو","توڤو","بصل أخضر"], method: "1. اذاب الميسو بالمرق\n2. اضف التوفو والبصل\n3. قدم" },
+    { name: "كاري الخضار", image: "https://images.unsplash.com/photo-1559847844-5315695dadae?w=400", ingredients: ["خضار مشكلة","حليب جوز الهند","مسحوق كاري"], method: "1. اقلي الخضار\n2. اضف الكاري وحليب جوز الهند\n3. اتركي يغلي" },
+    { name: "لفائف الربيع المقلية", image: "https://images.unsplash.com/photo-1559847844-5315695dadae?w=400", ingredients: ["عجينة سبرينغ رول","خضار","لحم مفروم"], method: "1. احشي ولفّ\n2. اقلي حتى تحمر" },
+    { name: "باستا بالجمبري", image: "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=400", ingredients: ["معكرونة","جمبري","ثوم","كريمة"], method: "1. اقلي الجمبري\n2. اضف الكريمة والثوم\n3. اخلط بالمعكرونة" },
+    { name: "غراتان البطاطس", image: "https://images.unsplash.com/photo-1612392062798-2508a32159b9?w=400", ingredients: ["بطاطس","كريمة","جبن","ثوم"], method: "1. رتب الشرائح\n2. اسكب الكريمة\n3. اخبز حتى يتحمر" },
+    { name: "سمبوسة باللحم", image: "https://images.unsplash.com/photo-1523986371872-9d3ba2e2f642?w=400", ingredients: ["ورق سمبوسة","لحم مفروم","بصل","توابل"], method: "1. حضر الحشوة\n2. احشي واقلي" },
+    { name: "شاي بالنعناع", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400", ingredients: ["شاي أسود","نعناع","سكر"], method: "1. اغلي الشاي\n2. اضف النعناع\n3. قدم ساخناً" },
+    { name: "سلطة الشمر والبرتقال", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400", ingredients: ["شمر","برتقال","زيت زيتون"], method: "1. اقطع\n2. اخلط\n3. قدم" },
+    { name: "كبة بالصينية", image: "https://images.unsplash.com/photo-1563379091339-03246963d999?w=400", ingredients: ["برغل","لحم مفروم","بهارات"], method: "1. حضر العجينة\n2. رتب الحشوة\n3. اخبز" },
+    { name: "مجدرة عدس مع بصل محمر", image: "https://images.unsplash.com/photo-1543352634-4d0e1f1b2f2f?w=400", ingredients: ["عدس","أرز","بصل"], method: "1. اطبخ\n2. اقلي البصل\n3. اخلط" },
+    { name: "صينية الكوسا باللحم", image: "https://images.unsplash.com/photo-1628773822503-930a7eaecf80?w=400", ingredients: ["كوسا","لحم مفروم","طماطم"], method: "1. احشي الكوسا\n2. رتب واسكب الماء\n3. اتركي 40 دقيقة" },
+    { name: "مقبلات زيتون متبّل", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400", ingredients: ["زيتون","زيت زيتون","ثوم","أعشاب"], method: "1. اخلط المكونات\n2. قدم" },
+    { name: "سلطة الجرجير والرمان", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400", ingredients: ["جرجير","رمان","جبن"], method: "1. اخلط\n2. قدم" },
+    { name: "شوربة الكريمة بالدجاج", image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400", ingredients: ["دجاج","كريمة","خضار"], method: "1. اطبخ الدجاج\n2. اضف الكريمة\n3. قدم" },
+    { name: "أرز بالزبيب واللوز", image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400", ingredients: ["أرز","زبيب","لوز","سكر"], method: "1. اسلق الأرز جزئياً\n2. اضف الزبيب واللوز\n3. اتركي لينضج" },
+    { name: "سمك مشوي بالثوم", image: "https://images.unsplash.com/photo-1553621042-f6e147245754?w=400", ingredients: ["سمك","ثوم","ليمون","زيت"], method: "1. تبّل\n2. اشوِ\n3. قدم" },
+    { name: "شوربة الخضار الإيطالية", image: "https://images.unsplash.com/photo-1523986371872-9d3ba2e2f642?w=400", ingredients: ["خضار","مرق","طماطم"], method: "1. اقلي الخضار\n2. اضف المرق\n3. اتركي 30 دقيقة" },
+    { name: "سلطة البطاطا الحلوة", image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400", ingredients: ["بطاطا حلوة","خس","صلصة"], method: "1. اشوي البطاطا\n2. اخلط مع الخس\n3. قدم" },
+    { name: "فطيرة التفاح السهلة", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400", ingredients: ["تفاح","سكر","قرفة","عجينة"], method: "1. اخلط التفاح\n2. ضع في العجينة\n3. اخبز" },
+    { name: "لحم بعجين", image: "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=400", ingredients: ["عجين","لحم مفروم","توابل"], method: "1. افرد العجين\n2. ضع الحشوة\n3. اخبز" },
+    { name: "عصير مانجو سموثي", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400", ingredients: ["مانجو","حليب","عسل"], method: "1. اخلط بالخلاط\n2. قدم بارد" },
+    { name: "بسكويت الزبدة", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400", ingredients: ["دقيق","زبدة","سكر"], method: "1. اخلط واعجن\n2. شكّل واخبز" }
+];
+
+/* ============================
+   مفاتيح التخزين
+   ============================ */
+const KEY_USERNAME = "recipesApp_username_v1";
+const KEY_NOTES = "recipesApp_notes_v1";
+const KEY_SHOPPING = "recipesApp_shopping_v1";
+
+/* حالة محلية */
+let notes = [];
+let shopping = [];
+
+/* عند تحميل الصفحة */
+document.addEventListener("DOMContentLoaded", () => {
+    // تحميل الاسم إن وُجد
+    const storedName = localStorage.getItem(KEY_USERNAME);
+    if (storedName && storedName.trim() !== "") {
+        showMainScreen(true);
+    } else {
+        document.getElementById("welcome-screen").classList.remove("hidden");
+        document.getElementById("main-screen").classList.add("hidden");
+    }
+
+    // تحميل ملاحظات ومشتريات
+    loadNotesFromStorage();
+    loadShoppingFromStorage();
+
+    // أحداث Enter
+    document.getElementById("recipe-search").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            searchRecipe();
+        }
+    });
+    document.getElementById("shopping-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            addShoppingItem();
+        }
+    });
+    document.getElementById("username-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            saveName();
+        }
+    });
+});
+
+/* ============================
+   شاشات التنقل
+   ============================ */
+function hideAllScreens() {
+    document.getElementById("welcome-screen").classList.add("hidden");
+    document.getElementById("main-screen").classList.add("hidden");
+    document.getElementById("recipes-screen").classList.add("hidden");
+    document.getElementById("notes-screen").classList.add("hidden");
+    document.getElementById("shopping-screen").classList.add("hidden");
+}
+
+function showMainScreen(fromLoad = false) {
+    hideAllScreens();
+    document.getElementById("main-screen").classList.remove("hidden");
+    const username = localStorage.getItem(KEY_USERNAME) || "";
+    const msg = username ? `أهلاً يا ${username} 🌺` : "أهلاً بك! 🌺";
+    document.getElementById("welcome-message").textContent = msg;
+    if (!fromLoad) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showRecipes() {
+    hideAllScreens();
+    document.getElementById("recipes-screen").classList.remove("hidden");
+    document.getElementById("recipe-search").value = "";
+    renderRecipes(recipes);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showNotes() {
+    hideAllScreens();
+    document.getElementById("notes-screen").classList.remove("hidden");
+    renderNotes();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showShopping() {
+    hideAllScreens();
+    document.getElementById("shopping-screen").classList.remove("hidden");
+    renderShopping();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ============================
+   حفظ الاسم
+   ============================ */
+function saveName() {
+    const input = document.getElementById("username-input");
+    const name = (input.value || "").trim();
+    if (!name) {
+        alert("اكتب اسمك أولاً 🙂");
+        input.focus();
+        return;
+    }
+    localStorage.setItem(KEY_USERNAME, name);
+    input.value = "";
+    showMainScreen(true);
+}
+
+/* ============================
+   البحث والعرض والاقتراح العشوائي
+   ============================ */
+function searchRecipe() {
+    const q = (document.getElementById("recipe-search").value || "").trim().toLowerCase();
+    if (!q) {
+        renderRecipes(recipes);
+        return;
+    }
+    const filtered = recipes.filter(r => {
+        const name = (r.name || "").toLowerCase();
+        const ingredients = Array.isArray(r.ingredients) ? r.ingredients.join(" ").toLowerCase() : "";
+        const method = (r.method || "").toLowerCase();
+        return name.includes(q) || ingredients.includes(q) || method.includes(q);
+    });
+    renderRecipes(filtered);
+}
+
+function getRandomRecipe() {
+    if (!recipes || recipes.length === 0) return;
+    const idx = Math.floor(Math.random() * recipes.length);
+    renderRecipes([recipes[idx]]);
+}
+
+/* ============================
+   عرض الوصفات
+   ============================ */
+function renderRecipes(arr) {
+    const container = document.getElementById("recipe-display");
+    container.innerHTML = "";
+
+    if (!arr || arr.length === 0) {
+        const no = document.createElement("div");
+        no.className = "no-results";
+        no.textContent = "لا توجد وصفات مطابقة للبحث 😕";
+        container.appendChild(no);
+        return;
+    }
+
+    const maxToShow = 200; // يغطي 150 بسهولة
+    const toShow = arr.slice(0, maxToShow);
+
+    toShow.forEach((recipe, index) => {
+        const card = document.createElement("div");
+        card.className = "recipe-card fade-in";
+
+        if (recipe.image) {
+            const img = document.createElement("img");
+            img.className = "recipe-image";
+            img.src = recipe.image;
+            img.alt = recipe.name || "صورة الوصفة";
+            img.onerror = () => { img.style.display = "none"; };
+            card.appendChild(img);
+        }
+
+        const title = document.createElement("div");
+        title.className = "recipe-title";
+        title.textContent = recipe.name || "بدون اسم";
+        card.appendChild(title);
+
+        const ingBox = document.createElement("div");
+        ingBox.className = "ingredients";
+        const ingTitle = document.createElement("h4");
+        ingTitle.textContent = "المكونات";
+        ingBox.appendChild(ingTitle);
+        const ul = document.createElement("ul");
+        if (Array.isArray(recipe.ingredients) && recipe.ingredients.length) {
+            recipe.ingredients.forEach(it => {
+                const li = document.createElement("li");
+                li.textContent = "• " + it;
+                ul.appendChild(li);
+            });
+        } else {
+            const li = document.createElement("li");
+            li.textContent = "لا توجد مكونات محددة";
+            ul.appendChild(li);
+        }
+        ingBox.appendChild(ul);
+        card.appendChild(ingBox);
+
+        const methodBox = document.createElement("div");
+        methodBox.className = "recipe-method";
+        const mTitle = document.createElement("h4");
+        mTitle.textContent = "طريقة التحضير";
+        methodBox.appendChild(mTitle);
+        const p = document.createElement("p");
+        p.textContent = recipe.method || "لا توجد طريقة محددة";
+        methodBox.appendChild(p);
+        card.appendChild(methodBox);
+
+        // أزرار التحكم
+        const controls = document.createElement("div");
+        controls.style.display = "flex";
+        controls.style.gap = "10px";
+        controls.style.marginTop = "12px";
+
+        // نسخ الوصفة
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "btn btn-secondary";
+        copyBtn.style.flex = "1";
+        copyBtn.textContent = "نسخ الوصفة";
+        copyBtn.onclick = async () => {
+            const text = `${recipe.name}\n\nالمكونات:\n- ${(Array.isArray(recipe.ingredients) ? recipe.ingredients.join("\n- ") : "")}\n\nالطريقة:\n${recipe.method || ""}`;
+            try {
+                await navigator.clipboard.writeText(text);
+                copyBtn.textContent = "تم النسخ ✅";
+                setTimeout(() => (copyBtn.textContent = "نسخ الوصفة"), 1400);
+            } catch (e) {
+                alert("فشل النسخ — حاول يدوياً.");
+            }
+        };
+        controls.appendChild(copyBtn);
+
+        // حفظ كملاحظة
+        const addNoteBtn = document.createElement("button");
+        addNoteBtn.className = "btn btn-accent";
+        addNoteBtn.style.flex = "1";
+        addNoteBtn.textContent = "حفظ كملاحظة";
+        addNoteBtn.onclick = () => {
+            const noteText = `وصفة: ${recipe.name}\nالمكونات:\n- ${(Array.isArray(recipe.ingredients) ? recipe.ingredients.join("\n- ") : "")}\n\nالطريقة:\n${recipe.method || ""}`;
+            notes.unshift({ text: noteText, createdAt: Date.now() });
+            saveNotesToStorage();
+            addNoteBtn.textContent = "تم الحفظ ✅";
+            setTimeout(() => (addNoteBtn.textContent = "حفظ كملاحظة"), 1300);
+        };
+        controls.appendChild(addNoteBtn);
+
+        // إضافة للمشتريات
+        const addShopBtn = document.createElement("button");
+        addShopBtn.className = "btn btn-primary";
+        addShopBtn.style.flex = "1";
+        addShopBtn.textContent = "أضف للمشتريات";
+        addShopBtn.onclick = () => {
+            const items = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
+            let count = 0;
+            items.forEach(it => {
+                if (!it || !it.trim()) return;
+                shopping.unshift({ text: it.trim(), bought: false });
+                count++;
+            });
+            saveShoppingToStorage();
+            renderShopping();
+            addShopBtn.textContent = `أضيف ${count} ✔`;
+            setTimeout(() => (addShopBtn.textContent = "أضف للمشتريات"), 1400);
+        };
+        controls.appendChild(addShopBtn);
+
+        card.appendChild(controls);
+        container.appendChild(card);
+    });
+
+    if (arr.length > maxToShow) {
+        const more = document.createElement("div");
+        more.className = "no-results";
+        more.style.marginTop = "6px";
+        more.textContent = `تم عرض ${maxToShow} من ${arr.length} وصفة — استعمل البحث لتضييق النطاق.`;
+        container.appendChild(more);
+    }
+}
+
+/* ============================
+   ملاحظات
+   ============================ */
+function loadNotesFromStorage() {
+    try {
+        const raw = localStorage.getItem(KEY_NOTES);
+        notes = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+        notes = [];
+    }
+}
+
+function saveNotesToStorage() {
+    localStorage.setItem(KEY_NOTES, JSON.stringify(notes));
+}
+
+function addNote() {
+    const input = document.getElementById("note-input");
+    const text = (input.value || "").trim();
+    if (!text) {
+        alert("اكتب شيئاً لتضيف ملاحظة 🙂");
+        input.focus();
+        return;
+    }
+    notes.unshift({ text, createdAt: Date.now() });
+    saveNotesToStorage();
+    input.value = "";
+    renderNotes();
+}
+
+function renderNotes() {
+    const list = document.getElementById("notes-list");
+    list.innerHTML = "";
+    if (!notes.length) {
+        const no = document.createElement("div");
+        no.className = "no-results";
+        no.textContent = "لا توجد ملاحظات بعد. أضف ملاحظة جديدة! ✍️";
+        list.appendChild(no);
+        return;
+    }
+
+    notes.forEach((n, i) => {
+        const item = document.createElement("div");
+        item.className = "item";
+
+        const text = document.createElement("div");
+        text.className = "item-text";
+        const preview = n.text.length > 180 ? n.text.slice(0, 180) + "..." : n.text;
+        text.textContent = preview;
+        item.appendChild(text);
+
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.gap = "8px";
+        right.style.alignItems = "center";
+
+        const openBtn = document.createElement("button");
+        openBtn.className = "btn btn-secondary";
+        openBtn.style.padding = "8px 12px";
+        openBtn.textContent = "فتح";
+        openBtn.onclick = () => {
+            // عرض كامل الملاحظة في نافذة منبثقة بسيطة
+            const win = window.open("", "_blank", "width=600,height=600,scrollbars=1");
+            win.document.write(`<pre style="font-family:Segoe UI, Tahoma, Arial; padding:20px; white-space:pre-wrap;">${escapeHtml(n.text)}</pre>`);
+            win.document.title = `ملاحظة - ${new Date(n.createdAt).toLocaleString()}`;
+        };
+        right.appendChild(openBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "delete-btn";
+        delBtn.textContent = "حذف";
+        delBtn.onclick = () => {
+            if (!confirm("هل تريد حذف هذه الملاحظة؟")) return;
+            notes.splice(i, 1);
+            saveNotesToStorage();
+            renderNotes();
+        };
+        right.appendChild(delBtn);
+
+        item.appendChild(right);
+        list.appendChild(item);
+    });
+}
+
+/* ============================
+   قائمة التسوق
+   ============================ */
+function loadShoppingFromStorage() {
+    try {
+        const raw = localStorage.getItem(KEY_SHOPPING);
+        shopping = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+        shopping = [];
+    }
+}
+
+function saveShoppingToStorage() {
+    localStorage.setItem(KEY_SHOPPING, JSON.stringify(shopping));
+}
+
+function addShoppingItem() {
+    const input = document.getElementById("shopping-input");
+    const text = (input.value || "").trim();
+    if (!text) {
+        alert("اكتب اسم الغرض أولاً 🙂");
+        input.focus();
+        return;
+    }
+    shopping.unshift({ text, bought: false });
+    saveShoppingToStorage();
+    input.value = "";
+    renderShopping();
+}
+
+function renderShopping() {
+    const list = document.getElementById("shopping-list");
+    list.innerHTML = "";
+    if (!shopping.length) {
+        const no = document.createElement("div");
+        no.className = "no-results";
+        no.textContent = "قائمة التسوق فارغة — أضف عناصر من هنا أو من وصفة.";
+        list.appendChild(no);
+        return;
+    }
+
+    shopping.forEach((it, idx) => {
+        const item = document.createElement("div");
+        item.className = "item";
+
+        const left = document.createElement("div");
+        left.style.display = "flex";
+        left.style.alignItems = "center";
+        left.style.gap = "10px";
+
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = !!it.bought;
+        chk.onchange = () => {
+            shopping[idx].bought = chk.checked;
+            saveShoppingToStorage();
+            textDiv.style.textDecoration = chk.checked ? "line-through" : "none";
+        };
+        left.appendChild(chk);
+
+        const textDiv = document.createElement("div");
+        textDiv.className = "item-text";
+        textDiv.textContent = it.text;
+        if (it.bought) textDiv.style.textDecoration = "line-through";
+        left.appendChild(textDiv);
+
+        item.appendChild(left);
+
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.gap = "8px";
+        right.style.alignItems = "center";
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "btn btn-secondary";
+        editBtn.style.padding = "8px 12px";
+        editBtn.textContent = "تعديل";
+        editBtn.onclick = () => {
+            const newVal = prompt("عدّل العنصر:", shopping[idx].text);
+            if (newVal !== null) {
+                shopping[idx].text = newVal.trim();
+                saveShoppingToStorage();
+                renderShopping();
+            }
+        };
+        right.appendChild(editBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "delete-btn";
+        delBtn.textContent = "حذف";
+        delBtn.onclick = () => {
+            if (!confirm("هل تريد حذف هذا العنصر من قائمة التسوق؟")) return;
+            shopping.splice(idx, 1);
+            saveShoppingToStorage();
+            renderShopping();
+        };
+        right.appendChild(delBtn);
+
+        item.appendChild(right);
+        list.appendChild(item);
+    });
+}
+
+function clearBoughtItems() {
+    if (!confirm("هل تريد إزالة العناصر المعلمة كمُشتَرا؟")) return;
+    shopping = shopping.filter(s => !s.bought);
+    saveShoppingToStorage();
+    renderShopping();
+}
+
+function clearAllShopping() {
+    if (!confirm("هل تريد تفريغ قائمة التسوق بالكامل؟")) return;
+    shopping = [];
+    saveShoppingToStorage();
+    renderShopping();
+}
+
+/* ============================
+   أدوات مساعدة
+   ============================ */
+function escapeHtml(unsafe) {
+    return unsafe
+         .replaceAll("&", "&amp;")
+         .replaceAll("<", "&lt;")
+         .replaceAll(">", "&gt;")
+         .replaceAll('"', "&quot;")
+         .replaceAll("'", "&#039;");
+}
+    </script>
+</body>
+</html>
